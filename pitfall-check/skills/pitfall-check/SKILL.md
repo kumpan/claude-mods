@@ -13,7 +13,7 @@ Reply in the language the user writes in. Keep code, file paths and identifiers 
 
 **Branch mode (default).** Review the current branch against its base.
 
-1. Base: the one the user names, otherwise `main` (fall back to `master`, or the remote default branch from `git symbolic-ref refs/remotes/origin/HEAD`).
+1. Base: the one the user names, otherwise the remote default branch (`git symbolic-ref refs/remotes/origin/HEAD`, used as `origin/<name>` so a stale local copy does not widen the diff), falling back to `main`, then `master`. If the diff is empty (for example you are on the base branch) and there is no uncommitted work, say so and ask what to review instead of reporting "nothing found".
 2. `git diff <base>...HEAD --stat`, then `git diff <base>...HEAD`. Include uncommitted work too (`git diff HEAD`) if there is any, and say that you did.
 3. `git log <base>..HEAD --oneline` for intent.
 4. Read the code around each change, not just the hunks: the whole function, its callers, the route or component it belongs to, the schema it writes to, and the tests that cover it. Most real problems sit in what the diff did *not* change (a check that exists on one route but not the new one, a caller that now gets `null`).
@@ -48,7 +48,7 @@ Judge every API against the **installed** version (lockfile first, then the mani
 
 ## 3. Checklist
 
-Severity: 🔴 must fix before merge, 🟠 likely wrong and hides problems, 🟡 should fix.
+Severity: 🔴 must fix before merge, 🟠 likely wrong and hides problems, 🟡 should fix. Stack-file items marked 🔴 are 🔴; unmarked ones take the severity of the matching category below (security or data loss 🔴, hidden failures 🟠, everything else 🟡).
 
 ### 🔴 Security
 - Auth and permission checks that happen only on the client, only in the UI, or only in middleware that the new route bypasses. Every server entry point must check who the caller is and whether they may touch *this* record (not just "is logged in").
@@ -59,7 +59,7 @@ Severity: 🔴 must fix before merge, 🟠 likely wrong and hides problems, 🟡
 - Cookies without `HttpOnly` / `Secure` / `SameSite`, CORS reflecting any origin with credentials, state-changing GET requests, missing CSRF protection where the framework does not provide it.
 
 ### 🔴 Irreversible
-Always flag these, even when they look correct, so a human reads them:
+Always list these in the irreversible-steps section of the report, even when they look correct, so a human reads them. They count as 🔴 findings (and toward the verdict) only when you have a concrete scenario where they lose data or break production:
 - DB migrations (drops, renames, type changes, `NOT NULL` without default, data backfills), especially ones that cannot be rolled back or lock large tables.
 - Deletes, bulk updates, cascade changes, anything that rewrites production data.
 - DNS, CDN, redirect, firewall and cache rules; infra-as-code; CI deploy steps; cron jobs.
@@ -114,7 +114,7 @@ Irreversible steps a human must read:
 - path/to/migration.sql — drops column `x`; existing data is lost
 ```
 
-- Verdict: **Stop** if any 🔴 is confirmed, **OK after fixes** if there are 🟠 or 🟡 findings worth fixing first, **OK** otherwise.
+- Verdict: **Stop** if any 🔴 is confirmed, **OK after fixes** if there is a suspected 🔴 (say what must be confirmed first) or 🟠 or 🟡 findings worth fixing first, **OK** otherwise. Items that are only in the irreversible-steps list do not change the verdict.
 - Sort findings 🔴, then 🟠, then 🟡.
 - If you found nothing, say so plainly and list the areas and files you checked, so the reader knows what "nothing" covers.
 - Always end with the irreversible-steps list. If there are none, write "Irreversible steps: none found."

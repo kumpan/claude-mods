@@ -10,7 +10,7 @@ A skill that reviews AI-written code for the mistakes AI agents typically make, 
 
 Ask in your own words, for example:
 
-- "Run a pitfall check on this branch" (compares against `main`)
+- "Run a pitfall check on this branch" (compares against the default branch, usually `main`)
 - "Pitfall check against `develop`"
 - "Review the whole repo for AI pitfalls" (audit mode)
 
