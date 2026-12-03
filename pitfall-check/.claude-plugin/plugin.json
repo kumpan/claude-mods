@@ -1,0 +1,1 @@
+{ "name": "pitfall-check", "version": "0.1.0", "description": "A skill that reviews AI-written code for typical AI pitfalls: missing server-side checks, irreversible steps, test cheating, N+1s and hallucinated APIs.", "license": "MIT" }
